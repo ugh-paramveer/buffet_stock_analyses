@@ -22,10 +22,19 @@ class data:
         shares = self.ticker.info["sharesOutstanding"]
         return [round(float(v)/shares,2) for v in bv.values]
     def get_price(self)-> float:
-        return round(self.ticker.info["currentPrice"], 2)
-
+        # Indian stocks sometimes return regularMarketPrice instead
+        info = self.ticker.info
+        # try currentPrice first, fall back to regularMarketPrice
+        price = (info.get("currentPrice") or 
+             info.get("regularMarketPrice") or
+             info.get("previousClose"))
+        if not price:
+            raise ValueError(f"Could not fetch price for this ticker")
+        return round(price, 2)
 
 
 
 ko=data("KO")
 print(ko.get_price())
+
+ 
